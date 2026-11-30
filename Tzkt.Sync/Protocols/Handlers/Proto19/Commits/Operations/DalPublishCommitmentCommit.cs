@@ -82,6 +82,7 @@ namespace Tzkt.Sync.Protocols.Proto19
             RevertPayFee(sender, operation.BakerFee);
             sender.Counter = operation.Counter - 1;
             sender.DalPublishCommitmentOpsCount--;
+            sender.Revealed = true;
 
             Cache.AppState.Get().DalPublishCommitmentOpsCount--;
             #endregion

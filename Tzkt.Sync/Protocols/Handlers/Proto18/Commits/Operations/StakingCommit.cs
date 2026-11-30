@@ -22,8 +22,8 @@ namespace Tzkt.Sync.Protocols.Proto18
         {
             #region init
             var sender = (await Cache.Accounts.GetExistingAsync(content.RequiredString("source")) as User)!;
-            var senderDelegate = sender as Data.Models.Delegate ?? Cache.Accounts.GetDelegate(sender.DelegateId);
             var staker = (await Cache.Accounts.GetOrCreateAsync(content.RequiredString("destination")) as User)!;
+            var stakerDelegate = staker as Data.Models.Delegate ?? Cache.Accounts.GetDelegate(staker.DelegateId);
 
             var result = content.Required("metadata").Required("operation_result");
             var operation = new StakingOperation
@@ -103,16 +103,16 @@ namespace Tzkt.Sync.Protocols.Proto18
                         _ => throw new NotImplementedException()
                     };
                     operation.BakerId = operation.Action == StakingAction.Finalize
-                        ? updates.FirstOrDefault(x => x.Type == StakingUpdateType.Finalize)?.BakerId ?? sender.UnstakedBakerId ?? senderDelegate?.Id
-                        : updates.FirstOrDefault(x => x.Type != StakingUpdateType.Finalize)?.BakerId ?? senderDelegate?.Id;
+                        ? updates.FirstOrDefault(x => x.Type == StakingUpdateType.Finalize)?.BakerId ?? staker.UnstakedBakerId ?? stakerDelegate?.Id
+                        : updates.FirstOrDefault(x => x.Type != StakingUpdateType.Finalize)?.BakerId ?? stakerDelegate?.Id;
                     operation.StakingUpdatesCount = updates.Count;
                 }
                 else
                 {
                     operation.Amount = 0;
                     operation.BakerId = operation.Action == StakingAction.Finalize
-                        ? sender.UnstakedBakerId ?? senderDelegate?.Id
-                        : senderDelegate?.Id;
+                        ? staker.UnstakedBakerId ?? stakerDelegate?.Id
+                        : stakerDelegate?.Id;
                     operation.StakingUpdatesCount = 0;
 
                 }
@@ -161,6 +161,7 @@ namespace Tzkt.Sync.Protocols.Proto18
             RevertPayFee(sender, operation.BakerFee);
             sender.Counter = operation.Counter - 1;
             sender.StakingOpsCount--;
+            sender.Revealed = true;
 
             if (staker != sender)
             {

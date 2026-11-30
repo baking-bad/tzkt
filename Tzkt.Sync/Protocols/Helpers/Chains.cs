@@ -24,6 +24,7 @@
             "NetXsqzbfFenSTS" => "shadownet",
             "NetXe8DbhW9A1eS" => "tallinnnet",
             "NetXpX8WSZkAZZA" => "ushuaianet",
+            "NetXau5Yq8KtHFk" => "ushuaia2net",
             "NetXYRoAfQDxZux" => "nextnet",
             _ => "private"
         };

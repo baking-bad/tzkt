@@ -113,6 +113,7 @@ namespace Tzkt.Sync.Protocols.Proto18
             RevertPayFee(sender, operation.BakerFee);
             sender.Counter = operation.Counter - 1;
             sender.SetDelegateParametersOpsCount--;
+            sender.Revealed = true;
 
             Cache.AppState.Get().SetDelegateParametersOpsCount--;
             #endregion

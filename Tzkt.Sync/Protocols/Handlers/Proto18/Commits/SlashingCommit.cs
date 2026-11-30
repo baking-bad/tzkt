@@ -338,9 +338,6 @@ namespace Tzkt.Sync.Protocols.Proto18
                 .ToDictionary(x => x.Key, x => x.Sum(u => -u.RequiredInt64("change")));
 
             #region diagnostics
-            if (slashedOwn == 0)
-                throw new Exception("Baker own stake wasn't slashed");
-
             var burnedUpdate = balanceUpdates.SingleOrDefault(x => x.RequiredString("kind") == "burned");
             var burned = burnedUpdate.ValueKind != JsonValueKind.Undefined
                 ? burnedUpdate.RequiredInt64("change")

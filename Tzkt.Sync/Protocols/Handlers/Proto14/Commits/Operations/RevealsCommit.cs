@@ -21,8 +21,14 @@ namespace Tzkt.Sync.Protocols.Proto14
 
         protected override void RevertResult(RevealOperation op, Account sender)
         {
-            if (op.Status != OperationStatus.Applied) return;
-            base.RevertResult(op, sender);
+            if (op.Status == OperationStatus.Applied)
+            {
+                base.RevertResult(op, sender);
+            }
+            else if (sender is User user && op.Errors?.Contains("previously_revealed_key") != true)
+            {
+                user.Revealed = false;
+            }
         }
     }
 }

@@ -33,10 +33,10 @@ namespace Tzkt.Sync.Protocols
 
         public void Reset()
         {
-            if (Account?.Type == AccountType.User && (Account.Balance == 0 || Account.Balance - Change == 0))
+            if (Account is User { Type: AccountType.User, StakedPseudotokens: null } user && (user.Balance == 0 || user.Balance - Change == 0))
             {
-                (Account as User)!.Counter = Proto.Cache.AppState.GetManagerCounter();
-                (Account as User)!.Revealed = false;
+                user.Counter = Proto.Cache.AppState.GetManagerCounter();
+                user.Revealed = false;
             }
         }
     }

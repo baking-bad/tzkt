@@ -100,6 +100,19 @@ namespace Tzkt.Sync.Services.Cache
                     ?? throw new Exception($"Protocol for cycle {cycle} doesn't exist");
         }
 
+        public Protocol FindByLevel(int level)
+        {
+            return CachedByCode.Values
+                .OrderByDescending(x => x.Code)
+                .FirstOrDefault(x => x.FirstLevel <= level)
+                    ?? throw new Exception($"Protocol for level {level} doesn't exist");
+        }
+
+        public int GetCycle(int level)
+        {
+            return FindByLevel(level).GetCycle(level);
+        }
+
         public int GetCycleStart(int cycle)
         {
             return FindByCycle(cycle).GetCycleStart(cycle);

@@ -90,6 +90,7 @@ namespace Tzkt.Sync.Protocols.Proto15
             RevertPayFee(sender, operation.BakerFee);
             sender.Counter = operation.Counter - 1;
             sender.UpdateSecondaryKeyCount--;
+            (sender as User)!.Revealed = true;
 
             Cache.AppState.Get().UpdateSecondaryKeyOpsCount--;
             #endregion

@@ -8,7 +8,7 @@ namespace Tzkt.Sync.Protocols.Proto19
 
         protected override int GetSlashingLevel(Block block, Protocol protocol, int accusedLevel)
         {
-            return Cache.Protocols.GetCycleEnd(protocol.GetCycle(accusedLevel) + protocol.SlashingDelay);
+            return Cache.Protocols.GetCycleEnd(Cache.Protocols.GetCycle(accusedLevel) + protocol.SlashingDelay);
         }
     }
 }
