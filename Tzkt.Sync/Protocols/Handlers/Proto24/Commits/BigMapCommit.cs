@@ -9,7 +9,7 @@ namespace Tzkt.Sync.Protocols.Proto24
 {
     class BigMapCommit(ProtocolHandler protocol) : ProtocolCommit(protocol)
     {
-        public List<(BigMap, BigMapKey?, BigMapUpdate, ContractOperation)> Updates = [];
+        public List<(BigMap, BigMapKey?, BigMapUpdate, ContractOperation, byte[]? PrevRawValue)> Updates = [];
 
         readonly List<(ContractOperation op, Contract contract, BigMapDiff diff)> Diffs = [];
         readonly Dictionary<int, int> TempPtrs = new(7);
@@ -155,7 +155,7 @@ namespace Tzkt.Sync.Protocols.Proto24
                             };
                             //Db.BigMapUpdates.Add(bigMapUpdate);
                             bigMapUpdates.Add(bigMapUpdate);
-                            Updates.Add((allocatedBigMap, null, bigMapUpdate, diff.op));
+                            Updates.Add((allocatedBigMap, null, bigMapUpdate, diff.op, null));
                             diff.op.BigMapUpdates = (diff.op.BigMapUpdates ?? 0) + 1;
 
                             images.Add(alloc.Ptr, []);
@@ -251,7 +251,7 @@ namespace Tzkt.Sync.Protocols.Proto24
                             };
                             //Db.BigMapUpdates.Add(bigMapUpdate);
                             bigMapUpdates.Add(bigMapUpdate);
-                            Updates.Add((copiedBigMap, null, bigMapUpdate, diff.op));
+                            Updates.Add((copiedBigMap, null, bigMapUpdate, diff.op, null));
 
                             foreach (var key in keys)
                             {
@@ -269,7 +269,7 @@ namespace Tzkt.Sync.Protocols.Proto24
                                 };
                                 //Db.BigMapUpdates.Add(bigMapUpdate);
                                 bigMapUpdates.Add(bigMapUpdate);
-                                Updates.Add((copiedBigMap, key, bigMapUpdate, diff.op));
+                                Updates.Add((copiedBigMap, key, bigMapUpdate, diff.op, null));
                             }
                             diff.op.BigMapUpdates = (diff.op.BigMapUpdates ?? 0) + keys.Count + 1;
 
@@ -293,6 +293,8 @@ namespace Tzkt.Sync.Protocols.Proto24
                                 if (update.Value != null)
                                 {
                                     #region update key
+                                    var prevRawValue = key.Active ? key.RawValue : null;
+
                                     Db.TryAttach(bigMap);
                                     bigMap.LastLevel = diff.op.Level;
                                     if (!key.Active) bigMap.ActiveKeys++;
@@ -319,7 +321,7 @@ namespace Tzkt.Sync.Protocols.Proto24
                                     };
                                     //Db.BigMapUpdates.Add(bigMapUpdate);
                                     bigMapUpdates.Add(bigMapUpdate);
-                                    Updates.Add((bigMap, key, bigMapUpdate, diff.op));
+                                    Updates.Add((bigMap, key, bigMapUpdate, diff.op, prevRawValue));
                                     diff.op.BigMapUpdates = (diff.op.BigMapUpdates ?? 0) + 1;
                                     #endregion
                                 }
@@ -350,7 +352,7 @@ namespace Tzkt.Sync.Protocols.Proto24
                                     };
                                     //Db.BigMapUpdates.Add(bigMapUpdate);
                                     bigMapUpdates.Add(bigMapUpdate);
-                                    Updates.Add((bigMap, key, bigMapUpdate, diff.op));
+                                    Updates.Add((bigMap, key, bigMapUpdate, diff.op, key.RawValue));
                                     diff.op.BigMapUpdates = (diff.op.BigMapUpdates ?? 0) + 1;
                                     #endregion
                                 }
@@ -396,7 +398,7 @@ namespace Tzkt.Sync.Protocols.Proto24
                                 };
                                 //Db.BigMapUpdates.Add(bigMapUpdate);
                                 bigMapUpdates.Add(bigMapUpdate);
-                                Updates.Add((bigMap, key, bigMapUpdate, diff.op));
+                                Updates.Add((bigMap, key, bigMapUpdate, diff.op, null));
                                 diff.op.BigMapUpdates = (diff.op.BigMapUpdates ?? 0) + 1;
                                 #endregion
                             }
@@ -436,7 +438,7 @@ namespace Tzkt.Sync.Protocols.Proto24
                             };
                             //Db.BigMapUpdates.Add(bigMapUpdate);
                             bigMapUpdates.Add(bigMapUpdate);
-                            Updates.Add((removedBigMap, null, bigMapUpdate, diff.op));
+                            Updates.Add((removedBigMap, null, bigMapUpdate, diff.op, null));
                             diff.op.BigMapUpdates = (diff.op.BigMapUpdates ?? 0) + 1;
                         }
                         break;
@@ -475,7 +477,7 @@ namespace Tzkt.Sync.Protocols.Proto24
             }
         }
 
-        protected virtual BigMapTag GetTags(Contract contract, TreeView node) => BigMaps.GetTags(contract, node);
+        protected virtual BigMapTag GetTags(Contract contract, TreeView node) => BigMaps.GetTags(contract, node, Proto.PagedLedgers);
 
         public virtual async Task Revert(Block block)
         {

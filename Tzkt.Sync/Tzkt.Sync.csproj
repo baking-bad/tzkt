@@ -33,4 +33,8 @@
         <ProjectReference Include="..\Tzkt.Data\Tzkt.Data.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+        <InternalsVisibleTo Include="Tzkt.Sync.UnitTests" />
+    </ItemGroup>
+
 </Project>

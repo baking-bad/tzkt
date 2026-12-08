@@ -12,6 +12,8 @@ namespace Tzkt.Sync.Services.Cache
         static int TargetCap = 0;
         static Dictionary<int, Account> CachedById = [];
         static Dictionary<string, Account> CachedByAddress = [];
+        // May hold an account whose index a reverted block took away; readers check account.Index.
+        static Dictionary<int, Account> CachedByIndex = [];
 
         public static void Configure(CacheSize? size)
         {
@@ -19,6 +21,7 @@ namespace Tzkt.Sync.Services.Cache
             TargetCap = size?.TargetCap ?? 100_000;
             CachedById = new(SoftCap + 4096);
             CachedByAddress = new(SoftCap + 4096);
+            CachedByIndex = [];
         }
         #endregion
 
@@ -29,6 +32,7 @@ namespace Tzkt.Sync.Services.Cache
         {
             CachedById.Clear();
             CachedByAddress.Clear();
+            CachedByIndex.Clear();
 
             var delegates = await Db.Delegates
                 .AsNoTracking()
@@ -57,6 +61,8 @@ namespace Tzkt.Sync.Services.Cache
         {
             CachedById[account.Id] = account;
             CachedByAddress[account.Address] = account;
+            if (account.Index is int index)
+                CachedByIndex[index] = account;
         }
 
         public void Update(Account account)
@@ -65,6 +71,8 @@ namespace Tzkt.Sync.Services.Cache
             {
                 CachedById[account.Id] = account;
                 CachedByAddress[account.Address] = account;
+                if (account.Index is int index)
+                    CachedByIndex[index] = account;
             }
         }
 
@@ -72,6 +80,8 @@ namespace Tzkt.Sync.Services.Cache
         {
             CachedById.Remove(account.Id);
             CachedByAddress.Remove(account.Address);
+            if (account.Index is int index && CachedByIndex.TryGetValue(index, out var cached) && cached == account)
+                CachedByIndex.Remove(index);
         }
 
         public async Task Preload(IEnumerable<int> ids)
@@ -100,6 +110,32 @@ namespace Tzkt.Sync.Services.Cache
                 foreach (var account in accounts)
                     Add(account);
             }
+        }
+
+        /// <summary>
+        /// Loads the accounts holding the given address registry indices, for <see cref="TryGetCachedByIndex"/>.
+        /// </summary>
+        public async Task PreloadByIndex(IEnumerable<int> indices)
+        {
+            var missed = indices.Where(x => !TryGetCachedByIndex(x, out _)).ToHashSet();
+            if (missed.Count != 0)
+            {
+                var accounts = await Db.Accounts
+                    .Where(x => x.Index != null && missed.Contains(x.Index.Value))
+                    .ToListAsync();
+
+                foreach (var account in accounts)
+                    Add(account);
+            }
+        }
+
+        public bool TryGetCachedByIndex(int index, [NotNullWhen(true)] out Account? account)
+        {
+            if (CachedByIndex.TryGetValue(index, out account) && account.Index == index)
+                return true;
+
+            account = null;
+            return false;
         }
 
         public async Task LoadAsync(IEnumerable<string> addresses)

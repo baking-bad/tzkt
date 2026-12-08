@@ -1,4 +1,5 @@
-﻿using System.Numerics;
+﻿using System.Buffers.Binary;
+using System.Numerics;
 using System.Text.Json;
 using Netezos.Contracts;
 using Netezos.Encoding;
@@ -6,9 +7,66 @@ using Tzkt.Data.Models;
 
 namespace Tzkt.Sync.Protocols
 {
+    /// <summary>
+    /// One token whose owner changed in a paged owner ledger, owners given as protocol address indices.
+    /// Null means the slot holds no owner: never filled, or burned.
+    /// </summary>
+    readonly record struct OwnerSlotChange(BigInteger TokenId, uint? PrevOwner, uint? Owner);
+
     static class BigMaps
     {
-        public static BigMapTag GetTags(Contract contract, TreeView bigmap)
+        public const int OwnerPageSize = 1024;
+        const int OwnerSlotSize = 6;
+        const int OwnerIndexSize = 4;
+
+        /// <summary>
+        /// Compares two versions of one page of a paged owner ledger (big_map nat bytes) slot by slot.
+        /// Page p holds the slots of token ids p*1024 to p*1024+1023. Each 6-byte slot is the owner's 4-byte
+        /// big-endian address index, 0x00000000 meaning no owner, then a 2-byte jurisdiction number, which is
+        /// not a holder, so a slot whose number alone changed yields nothing.
+        /// A missing page, a removed one, or slots past a page's end hold no owner.
+        /// </summary>
+        public static List<OwnerSlotChange> ParseOwnerPage(byte[] rawKey, byte[]? prevRawValue, byte[]? rawValue)
+        {
+            var firstTokenId = (Micheline.FromBytes(rawKey) as MichelineInt)!.Value * OwnerPageSize;
+            var prev = prevRawValue == null ? [] : (Micheline.FromBytes(prevRawValue) as MichelineBytes)!.Value;
+            var next = rawValue == null ? [] : (Micheline.FromBytes(rawValue) as MichelineBytes)!.Value;
+
+            var slots = Math.Max(prev.Length, next.Length) / OwnerSlotSize;
+            var res = new List<OwnerSlotChange>();
+            for (int i = 0; i < slots; i++)
+            {
+                var prevOwner = ReadOwnerSlot(prev, i);
+                var owner = ReadOwnerSlot(next, i);
+                if (prevOwner != owner)
+                    res.Add(new(firstTokenId + i, prevOwner, owner));
+            }
+            return res;
+        }
+
+        static uint? ReadOwnerSlot(byte[] page, int slot)
+        {
+            var start = slot * OwnerSlotSize;
+            if (start + OwnerSlotSize > page.Length)
+                return null;
+
+            var owner = BinaryPrimitives.ReadUInt32BigEndian(page.AsSpan(start, OwnerIndexSize));
+            return owner == 0 ? null : owner;
+        }
+
+        /// <summary>
+        /// The address an owner slot names. An index no account holds stops Sync at the block, since listing
+        /// the token without that holder would record a mint, transfer or burn the chain never made.
+        /// </summary>
+        public static string OwnerAddress(BigInteger tokenId, uint index, Func<int, Account?> heldByIndex)
+        {
+            if (index <= int.MaxValue && heldByIndex((int)index) is Account account)
+                return account.Address;
+
+            throw new Exception($"Owner page slot of token {tokenId} names address index {index}, which no account holds");
+        }
+
+        public static BigMapTag GetTags(Contract contract, TreeView bigmap, PagedLedgers pagedLedgers)
         {
             var schema = (bigmap.Schema as BigMapSchema)!;
             var tags = BigMapTag.None;
@@ -38,8 +96,25 @@ namespace Tzkt.Sync.Protocols
             {
                 tags |= GetLedgerType(schema);
             }
+            else if (IsOwnerPages(contract, schema, pagedLedgers))
+            {
+                tags |= BigMapTag.Ledger13;
+            }
 
             return tags;
+        }
+
+        // A configured ledger whose %pages has another type would have none of its tokens indexed,
+        // so Sync stops at the block rather than carry on without them.
+        static bool IsOwnerPages(Contract contract, BigMapSchema schema, PagedLedgers pagedLedgers)
+        {
+            if (schema.Field != "pages" || !pagedLedgers.IsRegistry(contract.Address))
+                return false;
+
+            if (schema.Key is not NatSchema || schema.Value is not BytesSchema)
+                throw new Exception($"Paged ledger {contract.Address} has a big_map %pages that is not nat bytes, so its tokens cannot be indexed");
+
+            return true;
         }
 
         public static BigMapTag GetLedgerType(BigMapSchema schema)

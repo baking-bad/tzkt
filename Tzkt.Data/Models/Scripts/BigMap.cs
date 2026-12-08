@@ -65,9 +65,10 @@ namespace Tzkt.Data.Models
         Ledger10        = 0b_0000_0100_0000_0001_0000, // big_map (pair nat address) { ... balance ... }
         Ledger11        = 0b_0000_1000_0000_0001_0000, // big_map address (pair (map nat nat) (set address)) (QUIPU)
         Ledger12        = 0b_0001_0000_0000_0001_0000, // big_map bytes (pair ...) (Tezos Domains)
-        LedgerTypes     = 0b_0001_1111_1111_1110_0000,
-        LedgerMask      = 0b_0001_1111_1111_1111_0000,
-        LedgerNft       = 0b_0001_0000_0000_0100_0000,
+        Ledger13        = 0b_0010_0000_0000_0001_0000, // big_map %pages nat bytes (paged owner ledger, configured contracts only)
+        LedgerTypes     = 0b_0011_1111_1111_1110_0000,
+        LedgerMask      = 0b_0011_1111_1111_1111_0000,
+        LedgerNft       = 0b_0011_0000_0000_0100_0000,
     }
 
     public static class BigMapModel

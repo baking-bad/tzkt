@@ -23,6 +23,7 @@ namespace Tzkt.Sync
         public readonly QuotesService Quotes;
         public readonly IServiceProvider Services;
         public readonly TezosProtocolsConfig Config;
+        public readonly PagedLedgers PagedLedgers;
         public readonly ILogger Logger;
         public readonly IMetrics Metrics;
         public readonly ManagerContext Manager;
@@ -36,6 +37,7 @@ namespace Tzkt.Sync
             Quotes = quotes;
             Services = services;
             Config = config.GetTezosProtocolsConfig();
+            PagedLedgers = PagedLedgers.Parse(Config.PagedLedgers);
             Logger = logger;
             Metrics = metrics;
             Manager = new(this);

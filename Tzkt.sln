@@ -11,6 +11,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Tzkt.Sync.Tests", "Tzkt.Syn
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Tzkt.Sync", "Tzkt.Sync\Tzkt.Sync.csproj", "{CF032171-5685-4BD0-A57C-A12D2C750BAE}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Tzkt.Sync.UnitTests", "Tzkt.Sync.UnitTests\Tzkt.Sync.UnitTests.csproj", "{EFEB5AE2-851C-401D-8846-630DFD1C01AF}"
+EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tzkt.Api", "Tzkt.Api\Tzkt.Api.csproj", "{FA5DC11E-A824-4948-8B3E-12F2305C0497}"
 EndProject
 Global
@@ -35,6 +37,10 @@ Global
 		{CF032171-5685-4BD0-A57C-A12D2C750BAE}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{CF032171-5685-4BD0-A57C-A12D2C750BAE}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{CF032171-5685-4BD0-A57C-A12D2C750BAE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{EFEB5AE2-851C-401D-8846-630DFD1C01AF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EFEB5AE2-851C-401D-8846-630DFD1C01AF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EFEB5AE2-851C-401D-8846-630DFD1C01AF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EFEB5AE2-851C-401D-8846-630DFD1C01AF}.Release|Any CPU.Build.0 = Release|Any CPU
 		{FA5DC11E-A824-4948-8B3E-12F2305C0497}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{FA5DC11E-A824-4948-8B3E-12F2305C0497}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{FA5DC11E-A824-4948-8B3E-12F2305C0497}.Release|Any CPU.ActiveCfg = Release|Any CPU

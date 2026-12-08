@@ -522,6 +522,7 @@ namespace Tzkt.Sync.Protocols.Proto24
 
                     Db.TryAttach(account);
                     account.Index = index;
+                    Cache.Accounts.Add(account);
 
                     if (index < minIndex)
                         minIndex = index;
