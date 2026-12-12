@@ -975,7 +975,7 @@ namespace Tzkt.Api.Repositories
 
             var sql = new SqlBuilder()
                 .Append($@"SELECT {select} FROM (")
-                    .Append(@"SELECT ROW_NUMBER() over (ORDER BY ""TicketId"", ""AccountId"") as ""Id"", ""TicketId"", ""TicketerId"", ""AccountId"", SUM(""Amount"")::text AS ""Balance"" FROM (")
+                    .Append(@"SELECT ROW_NUMBER() over (ORDER BY ""TicketId"", ""AccountId"") as ""Id"", ""TicketId"", ""TicketerId"", ""AccountId"", SUM(""Amount"") AS ""Balance"" FROM (")
                         
                         .Append(@"SELECT ""TicketId"", ""TicketerId"", ""FromId"" AS ""AccountId"", -""Amount""::numeric AS ""Amount"" FROM ""TicketTransfers""")
                         .Filter($@"""Level"" <= {level}")
