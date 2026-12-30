@@ -1425,7 +1425,7 @@ namespace Tzkt.Api.Repositories
                         break;
                     case "tzips":
                         foreach (var row in rows)
-                            result[j++][i] = ContractTags.ToList((Data.Models.ContractTags)row.Tags);
+                            result[j++][i] = row.Tags == null ? null : ContractTags.ToList((Data.Models.ContractTags)row.Tags);
                         break;
                     case "creator":
                         foreach (var row in rows)
@@ -2120,7 +2120,7 @@ namespace Tzkt.Api.Repositories
                     break;
                 case "tzips":
                     foreach (var row in rows)
-                        result[j++] = ContractTags.ToList((Data.Models.ContractTags)row.Tags);
+                        result[j++] = row.Tags == null ? null : ContractTags.ToList((Data.Models.ContractTags)row.Tags);
                     break;
                 case "creator":
                     foreach (var row in rows)
